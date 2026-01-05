@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thousand Quest - Aina Talita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Urbanist:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Gaya dasar menggunakan font Inter dan Urbanist */
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .heading { font-family: 'Urbanist', sans-serif; }
+        
+        /* Animasi untuk transisi soal */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* Gaya khusus untuk tabel nilai tempat di dalam soal */
+        .pv-table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        .pv-table th { background: #1e3a8a; color: white; padding: 10px; border: 1px solid #ddd; }
+        .pv-table td { background: #f1f5f9; padding: 15px; text-align: center; border: 1px solid #ddd; font-weight: bold; font-size: 1.2rem; }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Kontainer Utama Permainan -->
+        <div id="game-container" class="bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden">
+            
+            <!-- Header Permainan -->
+            <div class="bg-[#1E3A8A] p-8 text-white relative">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="heading text-3xl font-bold uppercase tracking-tight">Thousand Quest</h1>
+                        <p class="text-blue-200 text-sm mt-1 uppercase tracking-widest">Edisi Tabel Nilai Tempat</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs uppercase opacity-70">Progres</div>
+                        <div class="text-2xl font-bold"><span id="current-index">1</span><span class="text-blue-300">/20</span></div>
+                    </div>
+                </div>
+                <!-- Bar Progres -->
+                <div class="absolute bottom-0 left-0 w-full h-2 bg-blue-900/50">
+                    <div id="progress-bar" class="h-full bg-[#10B981] transition-all duration-500" style="width: 5%;"></div>
+                </div>
+            </div>
+
+            <!-- Layar Mulai -->
+            <div id="start-screen" class="p-12 text-center">
+                <div class="mb-8 flex justify-center">
+                    <div class="w-32 h-32 bg-blue-50 rounded-full flex items-center justify-center text-6xl shadow-inner">📬</div>
+                </div>
+                <h2 class="heading text-4xl text-[#1E3A8A] mb-4">Siap Berpetualang, Aina?</h2>
+                <p class="text-slate-600 mb-10 text-lg max-w-md mx-auto">Mari bantu angka-angka menemukan rumahnya yang tepat di Tabel Nilai Tempat!</p>
+                <button onclick="startGame()" class="px-12 py-5 bg-[#10B981] text-white rounded-full font-bold text-xl shadow-lg hover:bg-green-600 transition-all active:scale-95">
+                    Mulai Sekarang
+                </button>
+            </div>
+
+            <!-- Layar Kuis -->
+            <div id="quiz-screen" class="hidden p-10 fade-in">
+                <div id="question-box" class="mb-8">
+                    <p id="question-text" class="text-2xl text-slate-800 font-semibold leading-relaxed mb-6"></p>
+                    
+                    <!-- Wadah untuk Tabel Nilai Tempat Visual (Opsional) -->
+                    <div id="visual-aid" class="mb-8 hidden"></div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Tombol pilihan akan muncul di sini -->
+                    </div>
+                </div>
+
+                <!-- Area Umpan Balik -->
+                <div id="feedback-area" class="hidden mt-8 p-6 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-4">
+                        <div id="feedback-icon" class="text-3xl"></div>
+                        <div>
+                            <p id="feedback-status" class="font-bold text-xl mb-1"></p>
+                            <p id="feedback-discussion" class="text-slate-600 italic"></p>
+                        </div>
+                    </div>
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-6 w-full py-4 bg-[#1E3A8A] text-white rounded-xl font-bold text-lg hover:bg-blue-800 transition-all">
+                        Lanjut ke Soal Berikutnya
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layar Hasil Akhir -->
+            <div id="result-screen" class="hidden p-12 text-center fade-in">
+                <div class="mb-8 text-7xl">🌟</div>
+                <h2 class="heading text-4xl text-[#1E3A8A] mb-2">Luar Biasa, Aina!</h2>
+                <p class="text-slate-600 mb-8 text-xl">Kamu telah menyelesaikan semua tantangan!</p>
+                <div class="bg-slate-50 p-8 rounded-3xl mb-10 inline-block border border-slate-200">
+                    <p class="text-sm uppercase text-slate-400 font-bold tracking-widest mb-2">Skor Kamu</p>
+                    <div class="text-6xl font-black text-[#10B981]" id="final-score">0</div>
+                </div>
+                <div>
+                    <button onclick="location.reload()" class="px-10 py-4 bg-slate-800 text-white rounded-full font-bold text-lg hover:bg-slate-900 transition-all">
+                        Main Lagi
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        <p class="text-center mt-6 text-slate-400 text-sm font-bold tracking-widest uppercase italic">Lesson_Craft v2.0 - Alat Bantu Belajar Profesional</p>
+    </div>
+
+    <script>
+        // Data kuis berdasarkan 20 soal latihan
+        const quizData = [
+            { q: "In the number 4,321, which digit is in the Thousands place?", options: ["4", "3", "2", "1"], a: 0, d: "Digit 4 berada paling kiri, yang merupakan rumah Ribuan (Thousands)." },
+            { q: "In the number 1,098, which digit is in the Ones place?", options: ["1", "0", "9", "8"], a: 3, d: "Digit paling kanan selalu menempati rumah Satuan (Ones)." },
+            { q: "In the number 5,670, which digit is in the Tens place?", options: ["5", "6", "7", "0"], a: 2, d: "Digit kedua dari kanan adalah rumah Puluhan (Tens)." },
+            { q: "In the number 8,245, which digit is in the Hundreds place?", options: ["8", "2", "4", "5"], a: 1, d: "Digit ketiga dari kanan adalah rumah Ratusan (Hundreds)." },
+            { q: "Look at the table: Thousands=2, Hundreds=4, Tens=5, Ones=1. What is the number?", options: ["24,51", "2,451", "1,542", "2,541"], a: 1, d: "Menyusun Th-H-T-O secara berurutan menghasilkan 2,451." },
+            { q: "Write the number: 9 Thousands, 0 Hundreds, 3 Tens, and 8 Ones.", options: ["9,380", "9,038", "9,308", "9,830"], a: 1, d: "Kita harus meletakkan 0 di kolom Ratusan (Hundreds) sebagai penjaga tempat." },
+            { q: "In the number 1,532, what is the value of the digit 5?", options: ["5", "50", "500", "5,000"], a: 2, d: "Karena 5 ada di rumah Ratusan, nilainya adalah 5 x 100 = 500." },
+            { q: "In the number 3,840, what is the value of the digit 3?", options: ["30", "300", "3,000", "30,000"], a: 2, d: "Karena 3 ada di rumah Ribuan, nilainya adalah 3 x 1.000 = 3.000." },
+            { q: "How do you write 'One thousand and five' in digits?", options: ["1,500", "1,050", "1,005", "1,5"], a: 2, d: "Gunakan 0 untuk rumah Ratusan dan Puluhan yang tidak disebutkan." },
+            { q: "Which number is greater: 1,200 or 1,020?", options: ["1,200", "1,020"], a: 0, d: "1.200 memiliki 2 di rumah Ratusan, sedangkan 1.020 hanya memiliki 0." },
+            { q: "With digits 1, 0, 7, 4, what is the largest 4-digit number?", options: ["7,410", "7,140", "7,041", "4,710"], a: 0, d: "Letakkan digit terbesar (7) di rumah terbesar (Thousands)." },
+            { q: "With digits 2, 9, 3, 5, what is the smallest 4-digit number?", options: ["2,935", "2,539", "2,359", "3,259"], a: 2, d: "Letakkan digit terkecil (2) di rumah terbesar (Thousands)." },
+            { q: "Swap digits 2 and 8 in 2,800. What is the new number?", options: ["8,200", "2,080", "8,002", "2,800"], a: 0, d: "Menukar posisi mengubah nilai angka secara drastis!" },
+            { q: "How many zeros are placeholders in 7,006?", options: ["1", "2", "3", "0"], a: 1, d: "Ada 2 nol sebagai penjaga tempat untuk Ratusan dan Puluhan." },
+            { q: "What is the fourth place value from the right?", options: ["Ones", "Tens", "Hundreds", "Thousands"], a: 3, d: "Urutannya dari kanan: Ones, Tens, Hundreds, lalu Thousands." },
+            { q: "Write 'One thousand and sixty' in digits.", options: ["1,600", "1,060", "1,006", "1,6"], a: 1, d: "Sixty berarti ada 6 di rumah Puluhan (Tens)." },
+            { q: "Write 1,004 in word form.", options: ["One thousand forty", "One thousand and four", "One hundred four", "Ten thousand four"], a: 1, d: "Kita baca ribuan lalu satuannya karena rumah lain berisi 0." },
+            { q: "In 9,876, which digit represents eight hundreds?", options: ["9", "8", "7", "6"], a: 1, d: "Digit 8 berada di posisi ketiga dari kanan (Hundreds)." },
+            { q: "999 + 1 unit. Which house is filled for the first time?", options: ["Ones", "Tens", "Hundreds", "Thousands"], a: 3, d: "999 + 1 menjadi 1.000, sehingga rumah Ribuan (Thousands) terisi." },
+            { q: "In 2,468, identify the digit in the tens place.", options: ["2", "4", "6", "8"], a: 2, d: "Digit 6 berada di posisi kedua dari kanan, yaitu rumah Puluhan (Tens)." }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Memulai permainan
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Memuat soal berdasarkan indeks saat ini
+        function loadQuestion() {
+            answered = false;
+            const q = quizData[currentIndex];
+            
+            // Perbarui UI Progres
+            document.getElementById('current-index').textContent = currentIndex + 1;
+            document.getElementById('progress-bar').style.width = ((currentIndex + 1) / 20) * 100 + '%';
+            
+            // Setel Teks Soal
+            document.getElementById('question-text').textContent = q.q;
+            
+            // Bersihkan pilihan sebelumnya
+            const optionsBox = document.getElementById('options-container');
+            optionsBox.innerHTML = '';
+            
+            // Buat tombol pilihan jawaban
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "p-5 border-2 border-slate-200 rounded-2xl text-left text-lg hover:border-blue-400 hover:bg-blue-50 transition-all focus:outline-none flex items-center";
+                btn.innerHTML = `<span class="inline-block w-8 h-8 rounded-full bg-slate-100 text-center leading-8 mr-4 font-bold text-slate-500">${String.fromCharCode(65 + idx)}</span> <span class="flex-1">${opt}</span>`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsBox.appendChild(btn);
+            });
+
+            // Sembunyikan area umpan balik
+            document.getElementById('feedback-area').classList.add('hidden');
+            
+            // Tambahkan bantuan visual untuk soal tabel tertentu
+            const visualAid = document.getElementById('visual-aid');
+            if (currentIndex === 4) {
+                visualAid.innerHTML = `
+                    <table class="pv-table">
+                        <tr><th>Th</th><th>H</th><th>T</th><th>O</th></tr>
+                        <tr><td>2</td><td>4</td><td>5</td><td>1</td></tr>
+                    </table>
+                `;
+                visualAid.classList.remove('hidden');
+            } else {
+                visualAid.classList.add('hidden');
+            }
+        }
+
+        // Memeriksa jawaban yang dipilih
+        function checkAnswer(idx, btn) {
+            if (answered) return;
+            answered = true;
+            
+            const q = quizData[currentIndex];
+            const allBtns = document.querySelectorAll('#options-container button');
+            const feedbackArea = document.getElementById('feedback-area');
+            const status = document.getElementById('feedback-status');
+            const discussion = document.getElementById('feedback-discussion');
+            const icon = document.getElementById('feedback-icon');
+
+            // Nonaktifkan semua tombol
+            allBtns.forEach(b => b.classList.add('opacity-50', 'cursor-not-allowed'));
+            btn.classList.remove('opacity-50');
+
+            if (idx === q.a) {
+                // Jawaban Benar
+                score++;
+                btn.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+                feedbackArea.classList.add('bg-green-50', 'border-green-200');
+                feedbackArea.classList.remove('bg-red-50', 'border-red-200');
+                status.textContent = "Hebat, Aina!";
+                status.className = "font-bold text-xl mb-1 text-green-700";
+                icon.textContent = "✅";
+            } else {
+                // Jawaban Salah
+                btn.classList.add('border-red-500', 'bg-red-50', 'text-red-700');
+                // Tunjukkan jawaban yang benar
+                allBtns[q.a].classList.remove('opacity-50');
+                allBtns[q.a].classList.add('border-green-500', 'bg-green-50');
+                
+                feedbackArea.classList.add('bg-red-50', 'border-red-200');
+                feedbackArea.classList.remove('bg-green-50', 'border-green-200');
+                status.textContent = "Hampir tepat! Ayo coba lagi nanti.";
+                status.className = "font-bold text-xl mb-1 text-red-700";
+                icon.textContent = "💡";
+            }
+
+            discussion.textContent = q.d;
+            feedbackArea.classList.remove('hidden');
+        }
+
+        // Berlanjut ke soal berikutnya
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // Menampilkan layar hasil akhir
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score + "/20";
+        }
+    </script>
+</body>
+</html>
